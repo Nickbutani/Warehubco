@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: celestineelite-api
+    env: python
+    rootDir: Bckend
+    buildCommand: ./build.sh
+    startCommand: gunicorn online_store.wsgi:application
+    plan: starter
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.2
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true

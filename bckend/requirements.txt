@@ -1,0 +1,12 @@
+django==6.0.3
+djangorestframework==3.16.1
+djangorestframework-simplejwt==5.5.1
+django-unfold==0.87.0
+django-cors-headers==4.9.0
+dj-database-url==2.3.0
+google-auth==2.41.1
+gunicorn==23.0.0
+psycopg2-binary==2.9.10
+requests==2.33.1
+stripe==15.0.1
+whitenoise==6.9.0

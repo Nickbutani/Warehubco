@@ -1,0 +1,280 @@
+{% extends "admin/index.html" %}
+{% load unfold %}
+
+{% block content %}
+<div class="ce-dashboard">
+  <section class="ce-hero">
+    <div>
+      <p class="ce-eyebrow">{{ dashboard_header.eyebrow }}</p>
+      <h1 class="ce-hero-title">{{ dashboard_header.title }}</h1>
+      <p class="ce-hero-copy">{{ dashboard_header.description }}</p>
+    </div>
+    <div class="ce-hero-meta">
+      <span class="ce-hero-date">{{ dashboard_header.today_label }}</span>
+      <div class="ce-hero-actions">
+        <a href="{{ dashboard_order_changelist_url }}" class="ce-hero-link">Open Orders</a>
+        <a href="{{ dashboard_product_add_url }}" class="ce-hero-link ce-hero-link-primary">Add Product</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ce-kpi-grid">
+    {% for card in dashboard_primary_cards %}
+    <article class="ce-kpi-card ce-kpi-card-primary">
+      <p class="ce-kpi-title">{{ card.title }}</p>
+      <h3 class="ce-kpi-value">{{ card.value }}</h3>
+      <p class="ce-kpi-meta">{{ card.meta }}</p>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="ce-kpi-grid ce-kpi-grid-secondary">
+    {% for card in dashboard_secondary_cards %}
+    <article class="ce-kpi-card">
+      <p class="ce-kpi-title">{{ card.title }}</p>
+      <h3 class="ce-kpi-value ce-kpi-value-secondary">{{ card.value }}</h3>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="ce-main-grid">
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Navigation</p>
+          <h2>Admin Shortcuts</h2>
+        </div>
+      </div>
+      <div class="ce-action-grid">
+        {% for item in dashboard_quick_links %}
+        <a href="{{ item.url }}" class="ce-action-card">
+          <span class="ce-action-meta">{{ item.meta }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.description }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Fulfillment</p>
+          <h2>Order Pipeline</h2>
+        </div>
+      </div>
+      <div class="ce-pipeline-grid">
+        {% for item in dashboard_order_pipeline %}
+        <div class="ce-pipeline-item">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="ce-summary-notes">
+        <div><span>Total Orders</span><strong>{{ dashboard_totals.total_orders }}</strong></div>
+        <div><span>Inactive Products</span><strong>{{ dashboard_totals.inactive_products }}</strong></div>
+        <div><span>Out of Stock</span><strong>{{ dashboard_totals.out_of_stock_count }}</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ce-bottom-grid">
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Orders</p>
+          <h2>Recent Orders</h2>
+        </div>
+        <a href="{{ dashboard_order_changelist_url }}" class="ce-action-link">View all</a>
+      </div>
+      {% if dashboard_recent_orders %}
+      <table class="ce-table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for order in dashboard_recent_orders %}
+          <tr>
+            <td><a href="{% url 'admin:store_order_change' order.id %}" class="ce-row-link">#{{ order.id }}</a></td>
+            <td>{% if order.user %}{{ order.user.username }}{% elif order.customer_name %}{{ order.customer_name }}{% else %}{{ order.guest_email|default:"Guest" }}{% endif %}</td>
+            <td>{{ order.get_status_display }}</td>
+            <td>${{ order.total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="ce-empty-note">No orders yet.</p>{% endif %}
+    </section>
+
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Inventory</p>
+          <h2>Low Stock</h2>
+        </div>
+      </div>
+      <!-- {% if dashboard_low_stock_products %} -->
+      <table class="ce-table">
+        <thead><tr><th>Product</th><th>Stock</th><th>Price</th></tr></thead>
+        <tbody>
+          {% for product in dashboard_low_stock_products %}
+          <tr>
+            <td><a href="{% url 'admin:store_product_change' product.id %}" class="ce-row-link">{{ product.name }}</a></td>
+            <td>{{ product.stock }}</td>
+            <td>${{ product.price }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="ce-empty-note">All active products are above the low-stock threshold.</p>{% endif %}
+    </section>
+
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Catalog Quality</p>
+          <h2>Products Missing Media</h2>
+        </div>
+      </div>
+      {% if dashboard_products_without_media %}
+      <table class="ce-table">
+        <thead><tr><th>Product</th><th>Category</th></tr></thead>
+        <tbody>
+          {% for product in dashboard_products_without_media %}
+          <tr>
+            <td><a href="{% url 'admin:store_product_change' product.id %}" class="ce-row-link">{{ product.name }}</a></td>
+            <td>{{ product.get_category_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="ce-empty-note">Every current product has at least one media item.</p>{% endif %}
+    </section>
+
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Sales</p>
+          <h2>Top Products</h2>
+        </div>
+      </div>
+      {% if dashboard_top_products %}
+      <table class="ce-table">
+        <thead><tr><th>Product</th><th>Units Sold</th></tr></thead>
+        <tbody>
+          {% for row in dashboard_top_products %}
+          <tr><td>{{ row.product__name }}</td><td>{{ row.total_qty }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="ce-empty-note">Top-selling product data will appear after paid orders come in.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="ce-main-grid">
+    <section class="ce-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Catalog Mix</p>
+          <h2>Active Product Categories</h2>
+        </div>
+      </div>
+      {% if dashboard_category_mix %}
+      <div class="ce-category-list">
+        {% for item in dashboard_category_mix %}
+        <div class="ce-category-item">
+          <span>{{ item.category|title }}</span>
+          <strong>{{ item.total }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="ce-empty-note">No active products yet.</p>{% endif %}
+    </section>
+
+    <section class="ce-panel ce-pricing-panel">
+      <div class="ce-panel-head">
+        <div>
+          <p class="ce-panel-label">Checkout Logic</p>
+          <h2>Pricing Rules</h2>
+        </div>
+        <div class="ce-pricing-badges">
+          <span class="ce-pill">Tax Rules: {{ dashboard_active_tax_rule_count }}</span>
+          <span class="ce-pill">Shipping Rules: {{ dashboard_active_shipping_rule_count }}</span>
+        </div>
+      </div>
+
+      <div class="ce-pricing-grid">
+        <div>
+          <div class="ce-pricing-headline">
+            <h3>Active Tax Rules</h3>
+            <div class="ce-pricing-actions">
+              <a href="{{ dashboard_tax_rules_changelist_url }}" class="ce-action-link">Manage</a>
+              <a href="{{ dashboard_tax_rules_add_url }}" class="ce-action-link ce-action-link-primary">Add</a>
+            </div>
+          </div>
+          {% if dashboard_tax_rules_preview %}
+          <table class="ce-pricing-table">
+            <thead><tr><th>Region</th><th>Rate</th><th>Priority</th></tr></thead>
+            <tbody>
+              {% for rule in dashboard_tax_rules_preview %}
+              <tr>
+                <td>
+                  <a href="{% url 'admin:store_taxrule_change' rule.id %}" class="ce-row-link">
+                    {% if rule.state_code %}{{ rule.country_code }}-{{ rule.state_code }}{% else %}{{ rule.country_code }}{% endif %}
+                  </a>
+                </td>
+                <td>
+                  <span
+                    class="ce-rate-pill {% if rule.rate >= 0.1000 %}ce-rate-high{% elif rule.rate >= 0.0700 %}ce-rate-medium{% else %}ce-rate-low{% endif %}"
+                  >
+                    {{ rule.rate }}
+                  </span>
+                </td>
+                <td>{{ rule.priority }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<p class="ce-empty-note">No active tax rules configured.</p>{% endif %}
+        </div>
+
+        <div>
+          <div class="ce-pricing-headline">
+            <h3>Active Shipping Rules</h3>
+            <div class="ce-pricing-actions">
+              <a href="{{ dashboard_shipping_rules_changelist_url }}" class="ce-action-link">Manage</a>
+              <a href="{{ dashboard_shipping_rules_add_url }}" class="ce-action-link ce-action-link-primary">Add</a>
+            </div>
+          </div>
+          {% if dashboard_shipping_rules_preview %}
+          <table class="ce-pricing-table">
+            <thead><tr><th>Region</th><th>Range</th><th>Amount</th></tr></thead>
+            <tbody>
+              {% for rule in dashboard_shipping_rules_preview %}
+              <tr>
+                <td><a href="{% url 'admin:store_shippingrule_change' rule.id %}" class="ce-row-link">{{ rule.country_code }}</a></td>
+                <td>
+                  {{ rule.min_subtotal }} -
+                  {% if rule.max_subtotal %}{{ rule.max_subtotal }}{% else %}INF{% endif %}
+                </td>
+                <td>
+                  <span
+                    class="ce-rate-pill {% if rule.amount == 0 %}ce-ship-free{% elif rule.amount >= 20 %}ce-ship-high{% else %}ce-ship-standard{% endif %}"
+                  >
+                    ${{ rule.amount }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<p class="ce-empty-note">No active shipping rules configured.</p>{% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ce-app-list">
+    {{ block.super }}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+.module,
+.card,
+.border.rounded-default {
+  border-radius: 14px;
+}
+
+.field-variant_price_overrides textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  line-height: 1.45;
+  min-height: 150px;
+}
+
+.field-variant_price_overrides .help {
+  background: #f7f4fd;
+  border: 1px solid #ded3f2;
+  border-radius: 10px;
+  color: #3f2f6e;
+  margin-top: 8px;
+  padding: 8px 10px;
+}
+
+.ce-variant-matrix {
+  border: 1px solid #ded3f2;
+  border-radius: 12px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.ce-variant-head {
+  align-items: baseline;
+  background: #f7f4fd;
+  border-bottom: 1px solid #ded3f2;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+
+.ce-variant-head strong {
+  color: #2f2351;
+  font-size: 13px;
+}
+
+.ce-variant-head span {
+  color: #5a4a86;
+  font-size: 12px;
+}
+
+.ce-variant-note {
+  color: #5a4a86;
+  margin: 0;
+  padding: 12px;
+}
+
+.ce-variant-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.ce-variant-table th,
+.ce-variant-table td {
+  border-bottom: 1px solid #eee8f9;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.ce-variant-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ce-variant-table input[type="number"] {
+  min-width: 140px;
+}
+
+.submit-row {
+  backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #ece7f5;
+  border-radius: 12px;
+  bottom: 12px;
+  position: sticky;
+  z-index: 30;
+}
+
+thead th {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr:hover td {
+  background: #faf8fd !important;
+}
+
+.inline-group .tabular tr.has_original td {
+  background: #fcfbff;
+}
+
+.field-category_ref .related-widget-wrapper {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
